@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # ⚡ Enterprise AI Platform: RAG PDF Chatbot & Resume Screening System
 
 A production-grade, full-stack Enterprise AI platform featuring two core modules:
@@ -134,3 +135,6 @@ View full OpenAPI specs at `http://localhost:5000/api-docs`.
 
 ## 📄 License
 MIT License - Enterprise RAG Architecture & AI Talent Screening Platform.
+=======
+# AI-Resume-Screening-
+>>>>>>> db6f5820dd8f9643c5b8d1b9654a80415a19766a
