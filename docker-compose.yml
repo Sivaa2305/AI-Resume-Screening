@@ -1,0 +1,14 @@
+version: '3.8'
+
+services:
+  ai-resume-screener:
+    build: .
+    container_name: ai_resume_screener
+    ports:
+      - "5000:5000"
+    environment:
+      - PORT=5000
+      - FLASK_ENV=production
+    volumes:
+      - ./resume_screening.db:/app/resume_screening.db
+    restart: unless-stopped

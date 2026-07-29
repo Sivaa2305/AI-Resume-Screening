@@ -1,0 +1,94 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "AI Resume Screening System REST API",
+    "description": "Production-ready API for automated resume parsing, NLP skill extraction, job description matching, and candidate ranking algorithms.",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "http://localhost:5000/api/v1",
+      "description": "Local Development Server"
+    }
+  ],
+  "paths": {
+    "/health": {
+      "get": {
+        "summary": "System Health Check",
+        "responses": {
+          "200": {
+            "description": "Service operational details and NLP package availability"
+          }
+        }
+      }
+    },
+    "/jobs": {
+      "get": {
+        "summary": "List all Job Descriptions",
+        "responses": {
+          "200": { "description": "Array of job objects" }
+        }
+      },
+      "post": {
+        "summary": "Create a new Job Description",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "title": { "type": "string" },
+                  "department": { "type": "string" },
+                  "description": { "type": "string" },
+                  "required_skills": { "type": "array", "items": { "type": "string" } },
+                  "min_experience_years": { "type": "number" },
+                  "education_requirement": { "type": "string" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": { "description": "Created job description" }
+        }
+      }
+    },
+    "/resumes/upload": {
+      "post": {
+        "summary": "Upload and parse candidate resumes (PDF, DOCX, TXT)",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "files": { "type": "array", "items": { "type": "string", "format": "binary" } }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": { "description": "Successfully parsed resumes and auto-screened against active jobs" }
+        }
+      }
+    },
+    "/screen": {
+      "post": {
+        "summary": "Run dynamic weighted screening match",
+        "responses": {
+          "200": { "description": "Ranked candidates list with breakdown scores" }
+        }
+      }
+    },
+    "/analytics/summary": {
+      "get": {
+        "summary": "Get system-wide analytics and skill funnel breakdown",
+        "responses": {
+          "200": { "description": "Executive dashboard stats" }
+        }
+      }
+    }
+  }
+}

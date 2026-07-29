@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RAG PDF Chatbot | Gemini & Vector Q&A Engine</title>
+  <meta name="description" content="Retrieval-Augmented Generation PDF Chatbot using vector embeddings, cosine similarity search, and interactive source citations.">
+  <link rel="stylesheet" href="/static/css/styles.css">
+</head>
+<body>
+
+  <!-- Header Navigation Bar -->
+  <header>
+    <div class="header-container">
+      <div class="logo-wrapper">
+        <div class="logo-icon">🤖</div>
+        <div>
+          <span class="brand-title">RAG PDF Intelligence</span>
+          <span class="badge-tag">Vector AI v1.0</span>
+        </div>
+      </div>
+
+      <nav class="nav-tabs">
+        <button class="nav-tab active" onclick="switchTab('chat')">💬 PDF Chatbot</button>
+        <button class="nav-tab" onclick="switchTab('documents')">📚 Document Library</button>
+        <button class="nav-tab" onclick="switchTab('settings')">⚙️ RAG Parameters</button>
+      </nav>
+
+      <div class="header-actions">
+        <button class="btn btn-secondary btn-sm" onclick="seedDemoKB()">🌱 Seed Demo Knowledge Base</button>
+        <button class="btn btn-secondary btn-sm" onclick="toggleTheme()" id="themeToggleBtn">☀️ Light Mode</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- TAB 1: RAG CHATBOT INTERFACE -->
+    <div id="tab-chat" class="tab-content active">
+      <div class="chat-layout">
+        <!-- Chat Sessions & Filters Sidebar -->
+        <aside class="glass-card sidebar">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+            <h3 style="font-size: 1rem;">Chat Conversations</h3>
+            <button class="btn btn-primary btn-sm" onclick="createNewChatSession()">+ New Chat</button>
+          </div>
+          <div id="chatSessionsList" class="sessions-list">
+            <!-- Rendered via JS -->
+          </div>
+
+          <div style="margin-top: 1.5rem; border-top: 1px solid var(--border-color); padding-top: 1rem;">
+            <label class="slider-label">Knowledge Scope:</label>
+            <select id="docScopeSelect" class="form-control" style="width: 100%;">
+              <option value="">🌐 All Uploaded Documents</option>
+            </select>
+          </div>
+        </aside>
+
+        <!-- Main Q&A Chat Window -->
+        <section class="glass-card chat-main">
+          <div class="chat-messages-container" id="chatMessagesBox">
+            <!-- Initial Welcome State -->
+            <div class="welcome-box" id="welcomeBox">
+              <div style="font-size: 3rem; margin-bottom: 0.5rem;">📚</div>
+              <h2>Ask Anything About Your PDF Documents</h2>
+              <p style="color: var(--text-muted); font-size: 0.9rem; max-width: 500px; margin: 0.5rem auto 1.5rem auto;">
+                Upload PDFs to extract knowledge, run vector similarity searches, and receive answers grounded with exact page citations.
+              </p>
+              
+              <div class="suggestion-chips">
+                <button class="chip-btn" onclick="sendSuggestedQuestion('What is Retrieval-Augmented Generation (RAG)?')">💡 What is RAG?</button>
+                <button class="chip-btn" onclick="sendSuggestedQuestion('How does Cosine Similarity work for vector search?')">📐 How does Cosine Similarity work?</button>
+                <button class="chip-btn" onclick="sendSuggestedQuestion('What are the benefits of verifiable source citations?')">📌 Benefits of source citations?</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Input Bar -->
+          <div class="chat-input-area">
+            <form id="chatForm" onsubmit="handleSendQuery(event)" style="display: flex; gap: 0.75rem; width: 100%;">
+              <input type="text" id="queryInput" class="form-control chat-input" placeholder="Type your question about the uploaded PDFs..." autocomplete="off" required>
+              <button type="submit" class="btn btn-primary" id="sendBtn">
+                <span>Send</span> 🚀
+              </button>
+            </form>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- TAB 2: DOCUMENT LIBRARY -->
+    <div id="tab-documents" class="tab-content">
+      <div class="glass-card upload-zone" id="dropZone" onclick="document.getElementById('pdfFileInput').click()">
+        <div class="upload-icon">📄</div>
+        <h3>Drag & Drop PDF Documents Here or Click to Upload</h3>
+        <p style="color: var(--text-muted); font-size: 0.9rem; margin-top: 0.5rem;">
+          PDF files will be automatically parsed, split into text chunks, and indexed into the vector store.
+        </p>
+        <input type="file" id="pdfFileInput" accept=".pdf" style="display: none;" onchange="handlePDFUpload(event)">
+      </div>
+
+      <div class="glass-card" style="padding: 1.5rem;">
+        <h3 style="margin-bottom: 1rem;">Indexed Knowledge Base Documents</h3>
+        <div id="documentGrid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1.25rem;">
+          <!-- Rendered via JS -->
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 3: RAG PARAMETERS -->
+    <div id="tab-settings" class="tab-content">
+      <div class="glass-card" style="padding: 2rem; max-width: 700px; margin: 0 auto;">
+        <h2>RAG Retrieval & Vector Settings</h2>
+        <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 2rem;">
+          Customize context chunk retrieval limits and similarity thresholds for query processing.
+        </p>
+
+        <div class="weight-slider-group">
+          <div class="slider-label">
+            <span>Top-K Retrieved Context Chunks</span>
+            <strong id="valTopK">3 Chunks</strong>
+          </div>
+          <input type="range" id="sliderTopK" min="1" max="10" value="3" oninput="document.getElementById('valTopK').innerText = this.value + ' Chunks'">
+        </div>
+
+        <div class="weight-slider-group" style="margin-top: 1.5rem;">
+          <div class="slider-label">
+            <span>Minimum Vector Similarity Threshold</span>
+            <strong id="valSimThreshold">5%</strong>
+          </div>
+          <input type="range" id="sliderSimThreshold" min="0" max="50" value="5" oninput="document.getElementById('valSimThreshold').innerText = this.value + '%'">
+        </div>
+
+        <div style="margin-top: 2rem; background: var(--bg-input); padding: 1rem; border-radius: 8px; border-left: 4px solid var(--primary);">
+          <h4>Embedding Model Provider</h4>
+          <p style="font-size: 0.85rem; color: var(--text-secondary); margin-top: 0.25rem;">
+            Vector Engine: <strong>TF-IDF & N-Gram Cosine Similarity Matrix</strong> (Native high-speed offline vector processing).
+          </p>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- CITATION INSPECTOR MODAL -->
+  <div class="modal-backdrop" id="citationModal">
+    <div class="glass-card modal-dialog">
+      <div class="modal-header">
+        <div>
+          <h2 id="modalDocTitle">Source Citation Snippet</h2>
+          <p style="color: var(--text-muted); font-size: 0.85rem;" id="modalCitationSub">File & Page Metadata</p>
+        </div>
+        <button class="close-btn" onclick="closeCitationModal()">&times;</button>
+      </div>
+
+      <div style="margin-top: 1rem;">
+        <div style="display: flex; gap: 1rem; margin-bottom: 1rem;">
+          <span class="score-pill score-high" id="modalScoreBadge">95% Similarity Match</span>
+          <span style="font-size: 0.9rem; color: var(--text-secondary);" id="modalChunkId">Chunk ID</span>
+        </div>
+        <h4>Retrieved Text Passage:</h4>
+        <div id="modalSnippetText" style="margin-top: 0.5rem; background: var(--bg-input); padding: 1.25rem; border-radius: 8px; font-family: monospace; font-size: 0.85rem; max-height: 350px; overflow-y: auto; white-space: pre-wrap; line-height: 1.6;">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/js/app.js"></script>
+</body>
+</html>
